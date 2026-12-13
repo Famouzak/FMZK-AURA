@@ -1,23 +1,34 @@
-# FMZK-RGB-ARDUINO
+cat << 'EOF' > README.md
+# FMZK-AURA — Custom CLI ARGB Controller for Linux
 
-# ergebeh 🌈
+A lightweight, 50 FPS Python CLI controller and background daemon for driving custom 5V Addressable RGB (ARGB) setups powered by an **Arduino Pro Micro (`ATmega32U4`)** over the **Adalight** serial protocol.
 
-Custom CLI & background daemon controller untuk DIY Arduino ARGB Hub (Adalight protocol, 50 FPS, 16 mode pencahayaan).
+---
 
-## Spesifikasi Default
-- **Baudrate:** `115200`
-- **LED Layout:** 24 LED Strip + 12 LED Fan (Total 36 LED)
-- **Hardware ID:** VID `2341` / PID `8036` (symlink otomatis ke `/dev/ergebeh`)
+## Hardware Architecture
 
-## Instalasi
+- **Microcontroller:** Arduino Pro Micro (`ATmega32U4` — USB VID `2341`, PID `0036` / `8036`)
+- **Firmware Protocol:** Adalight serial at `115200` baud
+- **LED Layout (`36` LEDs total):**
+  - **Pin 2:** 24-LED ARGB Strip (`0–23`)
+  - **Pin 3:** 12-LED ARGB Fan (`24–35`)
+
+---
+
+## Features
+
+- **17 Lighting Modes:** Static colors, dual-zone strip/fan colors, gradients, smooth 50 FPS animations (`sunset`, `rainbow`, `rainbow-sync`, `breath`, `wave`, `cyber`, `aurora`, `fire`, `ocean`, `meteor`, `scanner`, `sparkle`), and real-time CPU temperature indicator (`temp`)
+- **18 Built-in Color Presets + Custom Hex:** Use named presets (`warmwhite`, `gold`, `cyan`, `purple`, etc.) or any `#RRGGBB` hex color
+- **Collision-Free Process Management:** Running any new `fmzk-aura` command automatically terminates the previous background animation cleanly via PID/process tracking
+- **One-Command Automated Installer (`install.sh`):** Installs `pyserial`, configures `uucp`/`dialout` group access, masks `ModemManager` to prevent serial port locking, creates a `/dev/fmzk-aura` udev symlink, installs the CLI to `~/.local/bin/fmzk-aura`, and enables `fmzk-aura.service`
+
+---
+
+## Installation
+
+### One-Command Automated Setup
+
+Clone the repository and execute `install.sh` as your regular user:
 
 ```bash
-git clone [https://github.com/USERNAME/ergebeh.git](https://github.com/USERNAME/ergebeh.git)
-cd ergebeh
-chmod +x install.sh uninstall.sh
-./install.sh
-
-## MANAGEMENT SERVICES
-systemctl --user status ergebeh.service
-systemctl --user restart ergebeh.service
-systemctl --user stop ergebeh.service
+git clone [https://github.com/Famouzak/FMZK-AURA.git](https://github.com/Famouzak/FMZK-AURA.git) ~/FMZK-AURA && ~/FMZK-AURA/install.sh
