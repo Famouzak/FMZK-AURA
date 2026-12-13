@@ -32,3 +32,32 @@ Clone the repository and execute `install.sh` as your regular user:
 
 ```bash
 git clone [https://github.com/Famouzak/FMZK-AURA.git](https://github.com/Famouzak/FMZK-AURA.git) ~/FMZK-AURA && ~/FMZK-AURA/install.sh
+
+## Usage
+## Basic Commands
+
+# List all 18 color presets and 17 lighting modes
+fmzk-aura list
+
+# Static colors
+fmzk-aura solid white -b 0.7
+fmzk-aura solid warmwhite -b 0.75
+fmzk-aura solid "#ff6a00" -b 0.8
+
+# Dual-zone (Strip = cyan, Fan = purple)
+fmzk-aura dual cyan purple -b 0.8
+
+# Static gradient across all 36 LEDs
+fmzk-aura gradient gold magenta -b 0.8
+
+# Background animations (-d runs as daemon)
+fmzk-aura sunset -d -b 0.8
+fmzk-aura aurora -d -b 0.75
+fmzk-aura cyber -d -b 0.8 -s 1.2
+fmzk-aura fire -d -b 0.8
+
+# Real-time CPU temperature indicator (reads k10temp / coretemp / zenpower)
+fmzk-aura temp -d -b 0.8
+
+# Turn off all LEDs
+fmzk-aura off
