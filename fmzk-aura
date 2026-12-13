@@ -45,7 +45,7 @@ def parse_color(val):
     v = v.lstrip("#")
     if len(v) == 6:
         return (int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16))
-    raise ValueError(f"Unknown color: '{val}'. Run 'fmzk-aura list' to view available presets.")
+    raise ValueError(f"Unknown color: '{val}'. Run 'fmzk-aura list' for the preset list.")
 
 def lerp_color(c1, c2, t):
     t = max(0.0, min(1.0, t))
@@ -136,22 +136,22 @@ def print_help_list():
         print(f"  {k:<12} -> RGB{rgb}")
     print("\n=== LIGHTING MODES ===")
     modes = [
-        ("solid [color]", "Single solid color across all LEDs (default: white)"),
-        ("dual [strip] [fan]", "Separate colors for strip and fan (default: cyan purple)"),
+        ("solid [color]", "Single solid color (default: white)"),
+        ("dual [strip] [fan]", "Separate colors for strip & fan (default: cyan purple)"),
         ("gradient [c1] [c2]", "Static gradient from c1 to c2 (default: gold magenta)"),
-        ("sunset", "Animated sunset gradient (gold -> orange -> warm crimson)"),
-        ("rainbow", "Flowing RGB rainbow across all LEDs"),
-        ("rainbow-sync", "Synchronized rainbow color cycle across all LEDs"),
-        ("breath [color]", "Smooth breathing fade in/out effect (default: white)"),
-        ("wave [c1] [c2]", "Animated two-color wave (default: gold cyan)"),
+        ("sunset", "Animated sunset gradient (golden yellow -> orange -> warm red)"),
+        ("rainbow", "Flowing RGB rainbow across the LEDs"),
+        ("rainbow-sync", "All LEDs cycle through rainbow colors simultaneously"),
+        ("breath [color]", "Breathing/fade in-out effect (default: white)"),
+        ("wave [c1] [c2]", "Moving two-color wave (default: gold cyan)"),
         ("cyber", "Cyberpunk neon wave (cyan <-> magenta)"),
-        ("aurora", "Northern lights aurora effect (mint, cyan, purple)"),
+        ("aurora", "Polar aurora light (mint green, cyan, purple)"),
         ("fire", "Natural flickering warm fire effect"),
         ("ocean", "Deep ocean wave (deep blue & cyan)"),
-        ("meteor [color]", "Shooting meteor with fading tail (default: white)"),
-        ("scanner [color]", "Knight Rider back-and-forth scanner (default: red)"),
-        ("sparkle [color]", "Random starlight sparkle effect (default: white)"),
-        ("temp", "Real-time CPU temperature indicator (safe, no GPU polling)"),
+        ("meteor [color]", "Passing comet with fading tail (default: white)"),
+        ("scanner [color]", "Back-and-forth Knight Rider effect (default: red)"),
+        ("sparkle [color]", "Random starlight sparkle (default: white)"),
+        ("temp", "Real-time CPU temperature indicator (safe without touching GPU)"),
         ("off", "Turn off all LEDs"),
     ]
     for m, desc in modes:
@@ -163,11 +163,11 @@ def main():
         "breath", "wave", "cyber", "aurora", "fire", "ocean",
         "meteor", "scanner", "sparkle", "temp", "off", "list"
     ]
-    parser = argparse.ArgumentParser(prog="fmzk-aura", description="Custom CLI ARGB Controller for Arduino Pro Micro")
+    parser = argparse.ArgumentParser(prog="fmzk-aura", description="Custom CLI ARGB Controller")
     parser.add_argument("mode", choices=modes_list, help="Lighting mode")
-    parser.add_argument("colors", nargs="*", help="Color preset name or hex code (#ffaa00)")
+    parser.add_argument("colors", nargs="*", help="Color preset name or hex (#ffaa00)")
     parser.add_argument("-b", "--brightness", type=float, default=0.8, help="Brightness 0.0 - 1.0 (default: 0.8)")
-    parser.add_argument("-s", "--speed", type=float, default=1.0, help="Animation speed multiplier (default: 1.0)")
+    parser.add_argument("-s", "--speed", type=float, default=1.0, help="Animation speed (default: 1.0)")
     parser.add_argument("-d", "--daemon", action="store_true", help="Run animation in background")
     parser.add_argument("-p", "--port", default=PORT, help=f"Serial port (default: {PORT})")
     args = parser.parse_args()
