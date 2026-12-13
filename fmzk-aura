@@ -1,4 +1,3 @@
-cat << 'EOF' > ~/.local/bin/ergebeh
 #!/usr/bin/env python3
 import argparse
 import colorsys
@@ -11,12 +10,12 @@ import sys
 import time
 import serial
 
-PORT = "/dev/ergebeh" if os.path.exists("/dev/ergebeh") else "/dev/ttyACM0"
+PORT = "/dev/fmzk-aura" if os.path.exists("/dev/fmzk-aura") else "/dev/ttyACM0"
 BAUD = 115200
 STRIP_COUNT = 24
 FAN_COUNT = 12
 TOTAL_LEDS = STRIP_COUNT + FAN_COUNT
-PID_FILE = "/tmp/ergebeh.pid"
+PID_FILE = "/tmp/fmzk-aura.pid"
 
 PRESETS = {
     "white":     (255, 255, 255),
@@ -46,7 +45,7 @@ def parse_color(val):
     v = v.lstrip("#")
     if len(v) == 6:
         return (int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16))
-    raise ValueError(f"Warna tidak dikenal: '{val}'. Jalankan 'ergebeh list' untuk daftar preset.")
+    raise ValueError(f"Unknown color: '{val}'. Run 'fmzk-aura list' to view available presets.")
 
 def lerp_color(c1, c2, t):
     t = max(0.0, min(1.0, t))
@@ -99,7 +98,7 @@ def stop_existing():
                 continue
             with open(os.path.join(pid_dir, "cmdline"), "rb") as f:
                 cmdline = f.read().decode("utf-8", errors="ignore")
-            if "ergebeh" in cmdline and "python" in cmdline:
+            if ("fmzk-aura" in cmdline or "ergebeh" in cmdline) and "python" in cmdline:
                 os.kill(pid, signal.SIGTERM)
         except (ProcessLookupError, ValueError, PermissionError, OSError):
             continue
@@ -132,28 +131,28 @@ def get_cpu_temp():
     return 45.0
 
 def print_help_list():
-    print("=== PRESET WARNA ===")
+    print("=== COLOR PRESETS ===")
     for k, rgb in PRESETS.items():
         print(f"  {k:<12} -> RGB{rgb}")
-    print("\n=== MODE PENCAHAYAAN ===")
+    print("\n=== LIGHTING MODES ===")
     modes = [
-        ("solid [warna]", "Satu warna penuh (default: white)"),
-        ("dual [strip] [fan]", "Beda warna strip & fan (default: cyan purple)"),
-        ("gradient [c1] [c2]", "Gradasi statis c1 ke c2 (default: gold magenta)"),
-        ("sunset", "Gradasi animasi senja (kuning emas -> oranye -> merah hangat)"),
-        ("rainbow", "Pelangi RGB mengalir di sepanjang LED"),
-        ("rainbow-sync", "Seluruh LED berganti warna pelangi serempak"),
-        ("breath [warna]", "Efek bernapas/fade in-out (default: white)"),
-        ("wave [c1] [c2]", "Gelombang dua warna bergerak (default: gold cyan)"),
-        ("cyber", "Gelombang neon cyberpunk (cyan <-> magenta)"),
-        ("aurora", "Cahaya aurora kutub (hijau mint, cyan, ungu)"),
-        ("fire", "Efek api hangat berkedip alami"),
-        ("ocean", "Ombak laut dalam (biru tua & cyan)"),
-        ("meteor [warna]", "Komet melintas dengan ekor memudar (default: white)"),
-        ("scanner [warna]", "Efek Knight Rider bolak-balik (default: red)"),
-        ("sparkle [warna]", "Kilauan bintang acak (default: white)"),
-        ("temp", "Indikator suhu CPU real-time (aman tanpa sentuh GPU)"),
-        ("off", "Matikan semua LED"),
+        ("solid [color]", "Single solid color across all LEDs (default: white)"),
+        ("dual [strip] [fan]", "Separate colors for strip and fan (default: cyan purple)"),
+        ("gradient [c1] [c2]", "Static gradient from c1 to c2 (default: gold magenta)"),
+        ("sunset", "Animated sunset gradient (gold -> orange -> warm crimson)"),
+        ("rainbow", "Flowing RGB rainbow across all LEDs"),
+        ("rainbow-sync", "Synchronized rainbow color cycle across all LEDs"),
+        ("breath [color]", "Smooth breathing fade in/out effect (default: white)"),
+        ("wave [c1] [c2]", "Animated two-color wave (default: gold cyan)"),
+        ("cyber", "Cyberpunk neon wave (cyan <-> magenta)"),
+        ("aurora", "Northern lights aurora effect (mint, cyan, purple)"),
+        ("fire", "Natural flickering warm fire effect"),
+        ("ocean", "Deep ocean wave (deep blue & cyan)"),
+        ("meteor [color]", "Shooting meteor with fading tail (default: white)"),
+        ("scanner [color]", "Knight Rider back-and-forth scanner (default: red)"),
+        ("sparkle [color]", "Random starlight sparkle effect (default: white)"),
+        ("temp", "Real-time CPU temperature indicator (safe, no GPU polling)"),
+        ("off", "Turn off all LEDs"),
     ]
     for m, desc in modes:
         print(f"  {m:<22} : {desc}")
@@ -164,12 +163,12 @@ def main():
         "breath", "wave", "cyber", "aurora", "fire", "ocean",
         "meteor", "scanner", "sparkle", "temp", "off", "list"
     ]
-    parser = argparse.ArgumentParser(prog="ergebeh", description="Custom CLI ARGB Controller")
-    parser.add_argument("mode", choices=modes_list, help="Mode pencahayaan")
-    parser.add_argument("colors", nargs="*", help="Nama preset warna atau hex (#ffaa00)")
-    parser.add_argument("-b", "--brightness", type=float, default=0.8, help="Kecerahan 0.0 - 1.0 (default: 0.8)")
-    parser.add_argument("-s", "--speed", type=float, default=1.0, help="Kecepatan animasi (default: 1.0)")
-    parser.add_argument("-d", "--daemon", action="store_true", help="Jalankan animasi di background")
+    parser = argparse.ArgumentParser(prog="fmzk-aura", description="Custom CLI ARGB Controller for Arduino Pro Micro")
+    parser.add_argument("mode", choices=modes_list, help="Lighting mode")
+    parser.add_argument("colors", nargs="*", help="Color preset name or hex code (#ffaa00)")
+    parser.add_argument("-b", "--brightness", type=float, default=0.8, help="Brightness 0.0 - 1.0 (default: 0.8)")
+    parser.add_argument("-s", "--speed", type=float, default=1.0, help="Animation speed multiplier (default: 1.0)")
+    parser.add_argument("-d", "--daemon", action="store_true", help="Run animation in background")
     parser.add_argument("-p", "--port", default=PORT, help=f"Serial port (default: {PORT})")
     args = parser.parse_args()
 
@@ -194,10 +193,10 @@ def main():
         ser = serial.Serial(args.port, BAUD, timeout=0.5)
         time.sleep(0.1)
     except serial.SerialException as e:
-        print(f"Gagal membuka {args.port}: {e}", file=sys.stderr)
+        print(f"Failed to open {args.port}: {e}", file=sys.stderr)
         sys.exit(1)
 
-    dt = 0.02  # 50 FPS untuk transisi mulus
+    dt = 0.02  # 50 FPS for smooth transitions
 
     try:
         if args.mode == "off":
@@ -403,6 +402,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-EOF
-chmod +x ~/.local/bin/ergebeh
-ergebeh rainbow-sync -d -b 0.8 -s 2
