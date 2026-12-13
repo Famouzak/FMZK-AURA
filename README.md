@@ -16,3 +16,8 @@ git clone [https://github.com/USERNAME/ergebeh.git](https://github.com/USERNAME/
 cd ergebeh
 chmod +x install.sh uninstall.sh
 ./install.sh
+
+## MANAGEMENT SERVICES
+systemctl --user status ergebeh.service
+systemctl --user restart ergebeh.service
+systemctl --user stop ergebeh.service
